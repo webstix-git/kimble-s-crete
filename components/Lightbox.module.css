@@ -60,7 +60,7 @@
   transform: translateX(-50%);
   color: rgba(242, 239, 233, 0.8);
   font-family: var(--font-narrow);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.12em;
 }
