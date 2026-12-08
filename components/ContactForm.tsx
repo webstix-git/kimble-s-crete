@@ -23,7 +23,7 @@ const REQUIRED_FIELDS: FieldName[] = [
 
 const FIELD_LABELS: Record<FieldName, string> = {
   name: "Name",
-  phone: "Phone number",
+  phone: "Phone",
   email: "Email",
   propertyType: "Property type",
   service: "Type of project",
@@ -190,8 +190,7 @@ export default function ContactForm() {
       </p>
       {status === "invalid" && invalidFields.size > 0 && (
         <p role="alert" className={styles.errorBox}>
-          Please complete the required fields so we can get back to you:{" "}
-          {missingLabelList}. The message field&nbsp;is&nbsp;optional.
+          Please fill: {missingLabelList}. The message field&nbsp;is&nbsp;optional.
         </p>
       )}
       <div className={styles.row}>
