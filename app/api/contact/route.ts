@@ -50,24 +50,23 @@ export async function POST(request: Request) {
     data.service = "Other";
   }
 
-  const webhook = process.env.CONTACT_WEBHOOK_URL;
-  if (webhook) {
-    try {
-      const res = await fetch(webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, submittedAt: new Date().toISOString() }),
-      });
-      if (!res.ok) throw new Error(`Webhook responded with ${res.status}`);
-    } catch (err) {
-      console.error("[contact] Failed to forward estimate request:", err);
-      return NextResponse.json(
-        { error: "Unable to send your request right now." },
-        { status: 502 },
-      );
-    }
-  } else {
-    console.info("[contact] New estimate request:", data);
+  const webhook =
+    process.env.CONTACT_WEBHOOK_URL ??
+    "https://ywwxvriolxwuqcwjaluh.supabase.co/functions/v1/form-submit/9225c603-bee9-40ce-8bb8-2a3679fa28aa";
+
+  try {
+    const res = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, submittedAt: new Date().toISOString() }),
+    });
+    if (!res.ok) throw new Error(`Webhook responded with ${res.status}`);
+  } catch (err) {
+    console.error("[contact] Failed to forward estimate request:", err);
+    return NextResponse.json(
+      { error: "Unable to send your request right now." },
+      { status: 502 },
+    );
   }
 
   return NextResponse.json({ ok: true });
