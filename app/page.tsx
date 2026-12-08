@@ -14,7 +14,12 @@ import { FloatingBackToTop } from "@/components/BackToTop";
 import { pageMeta } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = buildPageMetadata(pageMeta.home);
+export const metadata = {
+  ...buildPageMetadata(pageMeta.home),
+  verification: {
+    google: "fooXVG9b6G79td5JgC0fcnjNdFlyZcsDzUZizmt2T74",
+  },
+};
 
 export default function Home() {
   return (
