@@ -133,7 +133,12 @@ export default function ContactForm() {
       return;
     }
 
-    if (!turnstileToken) {
+    const formData = new FormData(form);
+    const token =
+      turnstileToken ||
+      String(formData.get("cf-turnstile-response") ?? "").trim();
+
+    if (!token) {
       setStatus("error");
       return;
     }
@@ -141,12 +146,12 @@ export default function ContactForm() {
     setInvalidFields(new Set());
     setStatus("submitting");
 
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries(formData);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, turnstileToken }),
+        body: JSON.stringify({ ...data, turnstileToken: token }),
       });
       if (!res.ok) {
         resetTurnstile();

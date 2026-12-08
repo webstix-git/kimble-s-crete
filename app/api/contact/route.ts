@@ -12,35 +12,43 @@ type EstimateRequest = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const CONTACT_WEBHOOK =
+  process.env.CONTACT_WEBHOOK_URL ??
+  "https://ywwxvriolxwuqcwjaluh.supabase.co/functions/v1/form-submit/9225c603-bee9-40ce-8bb8-2a3679fa28aa";
+
 function field(body: Record<string, unknown>, key: string, max: number) {
   const value = body[key];
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-async function verifyTurnstile(token: string, ip: string | null) {
+async function verifyTurnstile(token: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     console.error("[contact] TURNSTILE_SECRET_KEY is not configured.");
     return false;
   }
 
-  const body = new URLSearchParams({
-    secret,
-    response: token,
-  });
-  if (ip) body.set("remoteip", ip);
-
   const res = await fetch(
     "https://challenges.cloudflare.com/turnstile/v0/siteverify",
     {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
+      body: new URLSearchParams({
+        secret,
+        response: token,
+      }),
     },
   );
 
-  if (!res.ok) return false;
-  const result = (await res.json()) as { success?: boolean };
+  const result = (await res.json()) as {
+    success?: boolean;
+    "error-codes"?: string[];
+  };
+
+  if (!result.success) {
+    console.error("[contact] Turnstile failed:", result["error-codes"] ?? res.status);
+  }
+
   return result.success === true;
 }
 
@@ -52,18 +60,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const turnstileToken = field(body, "turnstileToken", 2048);
+  const turnstileToken =
+    field(body, "turnstileToken", 2048) ||
+    field(body, "cf-turnstile-response", 2048);
+
   if (!turnstileToken) {
     return NextResponse.json({ error: "Verification required." }, { status: 422 });
   }
 
-  const ip =
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    null;
-
   try {
-    const ok = await verifyTurnstile(turnstileToken, ip);
+    const ok = await verifyTurnstile(turnstileToken);
     if (!ok) {
       return NextResponse.json({ error: "Verification failed." }, { status: 403 });
     }
@@ -100,17 +106,16 @@ export async function POST(request: Request) {
     data.service = "Other";
   }
 
-  const webhook =
-    process.env.CONTACT_WEBHOOK_URL ??
-    "https://ywwxvriolxwuqcwjaluh.supabase.co/functions/v1/form-submit/9225c603-bee9-40ce-8bb8-2a3679fa28aa";
-
   try {
-    const res = await fetch(webhook, {
+    const res = await fetch(CONTACT_WEBHOOK, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...data, submittedAt: new Date().toISOString() }),
     });
-    if (!res.ok) throw new Error(`Webhook responded with ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`Webhook responded with ${res.status}${detail ? `: ${detail}` : ""}`);
+    }
   } catch (err) {
     console.error("[contact] Failed to forward estimate request:", err);
     return NextResponse.json(
