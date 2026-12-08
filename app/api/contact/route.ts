@@ -17,12 +17,62 @@ function field(body: Record<string, unknown>, key: string, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+async function verifyTurnstile(token: string, ip: string | null) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    console.error("[contact] TURNSTILE_SECRET_KEY is not configured.");
+    return false;
+  }
+
+  const body = new URLSearchParams({
+    secret,
+    response: token,
+  });
+  if (ip) body.set("remoteip", ip);
+
+  const res = await fetch(
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    },
+  );
+
+  if (!res.ok) return false;
+  const result = (await res.json()) as { success?: boolean };
+  return result.success === true;
+}
+
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  const turnstileToken = field(body, "turnstileToken", 2048);
+  if (!turnstileToken) {
+    return NextResponse.json({ error: "Verification required." }, { status: 422 });
+  }
+
+  const ip =
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    null;
+
+  try {
+    const ok = await verifyTurnstile(turnstileToken, ip);
+    if (!ok) {
+      return NextResponse.json({ error: "Verification failed." }, { status: 403 });
+    }
+  } catch (err) {
+    console.error("[contact] Turnstile verification error:", err);
+    return NextResponse.json(
+      { error: "Unable to verify your request right now." },
+      { status: 502 },
+    );
   }
 
   const data: EstimateRequest = {

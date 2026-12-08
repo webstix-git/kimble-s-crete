@@ -1,13 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Script from "next/script";
 import { propertyTypes, serviceOptions, site } from "@/lib/site";
 import styles from "./ContactForm.module.css";
 
 type Status = "idle" | "submitting" | "error" | "invalid";
 
 type FieldName = "name" | "phone" | "email" | "propertyType" | "service";
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "0x4AAAAAAGlzAxtQuIvLlrzQ";
 
 const REQUIRED_FIELDS: FieldName[] = [
   "name",
@@ -24,6 +28,25 @@ const FIELD_LABELS: Record<FieldName, string> = {
   propertyType: "Property type",
   service: "Type of project",
 };
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        element: HTMLElement,
+        options: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+          theme?: "light" | "dark" | "auto";
+        },
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
 
 function RequiredMark() {
   return (
@@ -51,6 +74,41 @@ export default function ContactForm() {
   const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
   const [invalidFields, setInvalidFields] = useState<Set<FieldName>>(new Set());
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (window.turnstile) setTurnstileReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!turnstileReady || !turnstileRef.current || !window.turnstile) return;
+    if (widgetIdRef.current !== null) return;
+
+    widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: "light",
+      callback: (token) => setTurnstileToken(token),
+      "expired-callback": () => setTurnstileToken(""),
+      "error-callback": () => setTurnstileToken(""),
+    });
+
+    return () => {
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+        widgetIdRef.current = null;
+      }
+    };
+  }, [turnstileReady]);
+
+  function resetTurnstile() {
+    setTurnstileToken("");
+    if (widgetIdRef.current !== null && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current);
+    }
+  }
 
   function validate(form: HTMLFormElement) {
     const data = new FormData(form);
@@ -75,6 +133,11 @@ export default function ContactForm() {
       return;
     }
 
+    if (!turnstileToken) {
+      setStatus("error");
+      return;
+    }
+
     setInvalidFields(new Set());
     setStatus("submitting");
 
@@ -83,14 +146,16 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, turnstileToken }),
       });
       if (!res.ok) {
+        resetTurnstile();
         setStatus("error");
         return;
       }
       router.push("/thank-you");
     } catch {
+      resetTurnstile();
       setStatus("error");
     }
   }
@@ -108,6 +173,11 @@ export default function ContactForm() {
 
   return (
     <form noValidate onSubmit={handleSubmit} className={styles.form}>
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        strategy="afterInteractive"
+        onLoad={() => setTurnstileReady(true)}
+      />
       <h3 className={styles.title}>Request a free estimate</h3>
       <p className={styles.requiredNote}>
         Fields Marked With An Asterisk (<span className={styles.requiredInline}>*</span>)
@@ -213,6 +283,7 @@ export default function ContactForm() {
         Tell us about the project:
         <textarea name="message" rows={4} className={styles.textarea} />
       </label>
+      <div ref={turnstileRef} className={styles.turnstile} />
       <button
         type="submit"
         disabled={status === "submitting"}
