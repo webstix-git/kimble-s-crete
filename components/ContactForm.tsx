@@ -25,8 +25,8 @@ const FIELD_LABELS: Record<FieldName, string> = {
   name: "Name",
   phone: "Phone",
   email: "Email",
-  propertyType: "Property type",
-  service: "Type of project",
+  propertyType: "Property Type",
+  service: "Type Of Project",
 };
 
 declare global {
@@ -239,7 +239,7 @@ export default function ContactForm() {
       <fieldset className={styles.fieldset}>
         <legend className={styles.label}>
           <span>
-            Property type:<RequiredMark />
+            Property Type:<RequiredMark />
           </span>
         </legend>
         <div className={styles.radios}>
@@ -265,7 +265,7 @@ export default function ContactForm() {
       </fieldset>
       <label className={styles.label}>
         <span>
-          Type of project:<RequiredMark />
+          Type Of Project:<RequiredMark />
         </span>
         <select
           required
@@ -284,7 +284,7 @@ export default function ContactForm() {
         </select>
       </label>
       <label className={styles.label}>
-        Tell us about the project:
+        Tell Us About The Project:
         <textarea name="message" rows={4} className={styles.textarea} />
       </label>
       <div ref={turnstileRef} className={styles.turnstile} />
