@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { pageMeta } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 import styles from "./not-found.module.css";
 
-export const metadata: Metadata = {
-  title: "Page Not Found | Kimble's Crete",
-};
+export const metadata = buildPageMetadata({
+  ...pageMeta.notFound,
+  index: false,
+});
 
 const pageLinks = [
   { href: "/", label: "Home" },

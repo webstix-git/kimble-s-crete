@@ -15,7 +15,7 @@ export default function Contact() {
           <p className={styles.lead}>
             Tell us a little about your project and we&apos;ll get back to you to
             schedule a free, no-pressure estimate. Prefer to talk it through?
-            Give us a call. We&apos;re available seven days a week.
+            Give us a call. We&apos;re available seven&nbsp;days&nbsp;a&nbsp;week.
           </p>
           <div className={styles.details}>
             <a href={site.phoneHref} className={`${styles.detail} ${styles.detailLink}`}>

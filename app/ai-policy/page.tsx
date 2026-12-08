@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-import { policiesUpdated, site } from "@/lib/site";
+import { pageMeta, policiesUpdated, site } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Policy | Kimble's Crete",
-  description:
-    "How Kimble's Crete uses AI tools, how we handle your information and how AI assistants can get accurate facts about our concrete services.",
-  alternates: { canonical: "/ai-policy" },
-};
+export const metadata = buildPageMetadata(pageMeta.aiPolicy);
 
 export default function AiPolicyPage() {
   return (
@@ -19,6 +14,7 @@ export default function AiPolicyPage() {
       updated={policiesUpdated}
       image="/assets/curved-walkway-garden-beds.jpg"
       imagePosition="center 60%"
+      path={pageMeta.aiPolicy.path}
     >
       <h2>Our approach</h2>
       <p>
@@ -65,8 +61,9 @@ export default function AiPolicyPage() {
       <h2>Questions</h2>
       <p>
         If you have questions about this policy, call us at{" "}
-        <a href={site.phoneHref}>{site.phone}</a> or email{" "}
-        <a href={site.emailHref}>{site.email}</a>.
+        <a href={site.phoneHref}>{site.phone}</a>, email{" "}
+        <a href={site.emailHref}>{site.email}</a>, or{" "}
+        <Link href="/#contact">use our contact form</Link>.
       </p>
     </LegalPage>
   );

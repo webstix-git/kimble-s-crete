@@ -12,6 +12,7 @@ export default function Hero() {
         fill
         priority
         sizes="100vw"
+        quality={80}
         className={styles.bg}
       />
       <div className={styles.overlay} />

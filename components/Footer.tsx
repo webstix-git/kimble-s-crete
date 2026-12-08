@@ -29,7 +29,7 @@ export default function Footer() {
             />
             <p className={styles.blurb}>
               Locally owned concrete contractor in Rockford, IL, pouring
-              driveways, patios and sidewalks for over nine years.
+              driveways, patios and sidewalks for over&nbsp;nine&nbsp;years.
             </p>
             <div className={styles.social}>
               <a
@@ -54,7 +54,7 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Services" className={styles.navColumn}>
-            <h3 className={styles.columnTitle}>Services</h3>
+            <p className={styles.columnTitle}>Services</p>
             {services.map((service) => (
               <Link
                 key={service.id}
@@ -67,7 +67,7 @@ export default function Footer() {
           </nav>
 
           <nav aria-label="Quick links" className={styles.navColumn}>
-            <h3 className={styles.columnTitle}>Quick Links</h3>
+            <p className={styles.columnTitle}>Quick Links</p>
             {footerQuickLinks.map((link) => (
               <Link key={link.href} href={link.href} className={styles.link}>
                 {link.label}
@@ -76,7 +76,7 @@ export default function Footer() {
           </nav>
 
           <div className={styles.contactColumn}>
-            <h3 className={styles.columnTitle}>Contact</h3>
+            <p className={styles.columnTitle}>Contact</p>
             <a href={site.phoneHref} className={`${styles.contactItem} ${styles.phone}`}>
               <Icon d={icons.phone} size={18} className={styles.contactIcon} />
               {site.phone}

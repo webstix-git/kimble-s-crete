@@ -1,13 +1,8 @@
-import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import { policiesUpdated, site } from "@/lib/site";
+import { pageMeta, policiesUpdated, site } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Kimble's Crete",
-  description:
-    "How Kimble's Crete collects, uses and protects the information you share through our website and estimate request form.",
-  alternates: { canonical: "/privacy-policy" },
-};
+export const metadata = buildPageMetadata(pageMeta.privacy);
 
 export default function PrivacyPolicyPage() {
   return (
@@ -18,6 +13,7 @@ export default function PrivacyPolicyPage() {
       updated={policiesUpdated}
       image="/assets/stamped-wood-plank-patio.jpg"
       imagePosition="center 70%"
+      path={pageMeta.privacy.path}
     >
       <h2>Information we collect</h2>
       <h3>Information you give us</h3>
@@ -93,7 +89,8 @@ export default function PrivacyPolicyPage() {
       <h2>Your choices</h2>
       <p>
         You can ask us to tell you what information we have about you, correct it or
-        delete it. Contact us using the details below and we&apos;ll take care of it.
+        delete it. Contact us using the details below or our{" "}
+        <a href="/#contact">estimate request form</a> and we&apos;ll take care of it.
       </p>
 
       <h2>Children&apos;s privacy</h2>
@@ -112,11 +109,13 @@ export default function PrivacyPolicyPage() {
       <address>
         <strong>{site.name}</strong>
         <br />
-        {site.street}
-        <br />
-        {site.suite}
-        <br />
-        {site.cityLine}
+        <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+          {site.street}
+          <br />
+          {site.suite}
+          <br />
+          {site.cityLine}
+        </a>
         <br />
         Phone: <a href={site.phoneHref}>{site.phone}</a>
         <br />

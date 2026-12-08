@@ -99,8 +99,8 @@ export default function Gallery() {
               </h3>
               <p className={styles.videoCopy}>
                 Press play to see a little of who we are and the concrete work we
-                do around Rockford. You&apos;ll find more videos on our Facebook
-                page.
+                do around Rockford. You&apos;ll find more videos on
+                our&nbsp;Facebook&nbsp;page.
               </p>
             </div>
             <div className={styles.videos}>

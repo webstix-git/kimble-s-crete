@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Eyebrow from "@/components/ui/Eyebrow";
 import { FloatingBackToTop } from "@/components/BackToTop";
+import { site } from "@/lib/site";
 import styles from "./LegalPage.module.css";
 
 type LegalPageProps = {
@@ -14,6 +16,7 @@ type LegalPageProps = {
   updatedLabel?: string;
   image: string;
   imagePosition?: string;
+  path?: string;
   children: ReactNode;
 };
 
@@ -25,8 +28,30 @@ export default function LegalPage({
   updatedLabel = "Last updated",
   image,
   imagePosition = "center",
+  path,
   children,
 }: LegalPageProps) {
+  const breadcrumbJsonLd = path
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: site.url,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: title,
+            item: `${site.url}${path}`,
+          },
+        ],
+      }
+    : null;
+
   return (
     <>
       <Header />
@@ -38,6 +63,7 @@ export default function LegalPage({
             fill
             priority
             sizes="100vw"
+            quality={80}
             className={styles.bg}
             style={{ objectPosition: imagePosition }}
           />
@@ -46,19 +72,28 @@ export default function LegalPage({
             <Eyebrow>{eyebrow}</Eyebrow>
             <h1 className={styles.title}>{title}</h1>
             <p className={styles.intro}>{intro}</p>
-            <p className={styles.updated}>
-              {updatedLabel}: {updated}
-            </p>
           </div>
         </section>
         <div className={styles.body}>
           <div className={styles.container}>
+            <p className={styles.updated}>
+              {updatedLabel}: {updated}
+            </p>
             <article className={styles.prose}>{children}</article>
+            <Link href="/" className={styles.backHome}>
+              Back to Home
+            </Link>
           </div>
         </div>
       </main>
       <Footer />
       <FloatingBackToTop />
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+      )}
     </>
   );
 }

@@ -4,6 +4,7 @@ export const site = {
   title: "Concrete Contractor in Rockford, IL | Kimble's Crete",
   description:
     "Locally owned Rockford, IL concrete contractor. Driveways, patios, sidewalks, foundations and stamped concrete within 100 miles. Free estimates: 815-601-3663.",
+  ogImage: "/images/hero-commercial-slab-hd.jpg",
   phone: "815-601-3663",
   phoneHref: "tel:8156013663",
   email: "kimblescrete@gmail.com",
@@ -22,6 +23,45 @@ export const site = {
     closes: "17:00",
   },
 };
+
+export const pageMeta = {
+  home: {
+    title: "Concrete Contractor in Rockford, IL | Kimble's Crete",
+    description:
+      "Kimble's Crete pours driveways, patios, sidewalks, foundations and stamped concrete in Rockford, IL and within 100 miles. Free on-site estimates: 815-601-3663.",
+    path: "/",
+  },
+  privacy: {
+    title: "Privacy Policy",
+    description:
+      "Learn how Kimble's Crete collects, uses and protects information from our website and free estimate form for concrete projects in Rockford, IL.",
+    path: "/privacy-policy",
+  },
+  aiPolicy: {
+    title: "AI Policy",
+    description:
+      "How Kimble's Crete uses AI tools, protects your estimate details, and helps search and AI assistants get accurate facts about our concrete services.",
+    path: "/ai-policy",
+  },
+  aiReadiness: {
+    title: "AI Readiness Service Index",
+    description:
+      "Plain-language facts about Kimble's Crete concrete services, Rockford service area, hours, process and contact details for customers and AI tools.",
+    path: "/ai-readiness",
+  },
+  thankYou: {
+    title: "Thank You",
+    description:
+      "Thanks for contacting Kimble's Crete. We'll get back to you soon about your Rockford-area concrete project.",
+    path: "/thank-you",
+  },
+  notFound: {
+    title: "Page Not Found",
+    description:
+      "That page isn't available. Return to Kimble's Crete for concrete driveways, patios, sidewalks and free estimates in Rockford, IL.",
+    path: "/404",
+  },
+} as const;
 
 export const icons = {
   phone:
@@ -73,7 +113,7 @@ export const services = [
   {
     id: "driveways",
     name: "Concrete Driveways",
-    desc: "New driveways and full tear-out replacements in standard gray or colored concrete. Proper grading and base prep help it handle daily traffic, snowplows and Rockford's freeze-thaw cycles.",
+    desc: "New driveways and full tear-out replacements in standard gray or colored concrete. Proper grading and base prep help it handle daily traffic, snowplows and Rockford's\u00a0freeze-thaw\u00a0cycles.",
     icon: "M8 3 4 21M16 3l4 18M12 5v2M12 11v2M12 17v2",
     images: [
       {
@@ -93,7 +133,7 @@ export const services = [
   {
     id: "patios",
     name: "Concrete Patios",
-    desc: "Backyard patios planned around how you'll use them, whether that's a grill and a few chairs or room for the whole family. Choose a broom, colored or stamped finish.",
+    desc: "Backyard patios planned around how you'll use them, whether that's a grill and a few chairs or room for the whole family. Choose a broom, colored or\u00a0stamped\u00a0finish.",
     icon: "M3 20h18M5 20V10l7-5 7 5v10M9 20v-5h6v5",
     images: [
       {
@@ -113,7 +153,7 @@ export const services = [
   {
     id: "sidewalks-steps",
     name: "Sidewalks & Steps",
-    desc: "Front walks, side paths and concrete steps that sit level, drain away from the house and have clean, evenly spaced control joints.",
+    desc: "Front walks, side paths and concrete steps that sit level, drain away from the house and have clean, evenly\u00a0spaced\u00a0control\u00a0joints.",
     icon: "M7 21 10 3h4l3 18M8.5 12h7M9.5 7h5M7.8 16.5h8.4",
     images: [
       {
@@ -133,7 +173,7 @@ export const services = [
   {
     id: "foundations-slabs",
     name: "Foundations & Slabs",
-    desc: "Footings, foundations and concrete slabs for garages, home additions, sheds and commercial buildings, formed square and poured to plan.",
+    desc: "Footings, foundations and concrete slabs for garages, home additions, sheds and commercial buildings, formed square and\u00a0poured\u00a0to\u00a0plan.",
     icon: "M3 21h18M5 21v-6h14v6M7 15V9h10v6M9 9V5h6v4",
     images: [
       {
@@ -153,7 +193,7 @@ export const services = [
   {
     id: "curbs-edging",
     name: "Curbs & Edging",
-    desc: "Concrete curbs and edging for driveways, parking areas and landscape beds, with straight, crisp lines that hold their shape.",
+    desc: "Concrete curbs and edging for driveways, parking areas and landscape beds, with straight, crisp lines that\u00a0hold\u00a0their\u00a0shape.",
     icon: "M3 17h18M3 17v3h18v-3M6 17v-5h12v5M3 12h3M18 12h3",
     images: [
       {
@@ -173,7 +213,7 @@ export const services = [
   {
     id: "decorative-concrete",
     name: "Decorative Concrete",
-    desc: "Stamped concrete, color and tooled borders that give a patio, porch or walkway a finished, custom look. You pick the pattern and color, and we take care of the rest.",
+    desc: "Stamped concrete, color and tooled borders that give a patio, porch or walkway a finished, custom look. You pick the pattern and color, and we take\u00a0care\u00a0of\u00a0the\u00a0rest.",
     icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     images: [
       {
@@ -197,22 +237,22 @@ export const serviceHref = (id: (typeof services)[number]["id"]) => `/#${id}`;
 export const reasons = [
   {
     title: "Work We Put Our Name On",
-    desc: "Our name goes on every slab we pour, so a small back landing gets the same care as a three-car driveway.",
+    desc: "Our name goes on every slab we pour, so a small back landing gets the same care as\u00a0a\u00a0three-car\u00a0driveway.",
     icon: "M12 3l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.4l6-.9z",
   },
   {
     title: "We Show Up",
-    desc: "We stick to the schedule we agree on and keep you in the loop from the estimate to the final cleanup.",
+    desc: "We stick to the schedule we agree on and keep you in the loop from the estimate to\u00a0the\u00a0final\u00a0cleanup.",
     icon: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM9 12l2 2 4-4",
   },
   {
     title: "The Details Underneath",
-    desc: "A compacted base, the right slope and well-placed joints. The parts you never see decide how long your concrete lasts.",
+    desc: "A compacted base, the right slope and well-placed joints. The parts you never see decide how long your\u00a0concrete\u00a0lasts.",
     icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
   },
   {
     title: "Straight Answers",
-    desc: "Honest advice, clear pricing and respect for your home and yard. No pressure and no surprises on the invoice.",
+    desc: "Honest advice, clear pricing and respect for your home and yard. No pressure and no surprises\u00a0on\u00a0the\u00a0invoice.",
     icon: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01",
   },
 ];
@@ -220,22 +260,22 @@ export const reasons = [
 export const steps = [
   {
     title: "Reach Out",
-    desc: "Call 815-601-3663 or fill out the form below with a few details about your project.",
+    desc: "Call 815-601-3663 or fill out the form below with a few details about\u00a0your\u00a0project.",
     icon: icons.phone,
   },
   {
     title: "Free On-Site Estimate",
-    desc: "We come out, walk the space with you, take measurements and go over finishes, timing and price.",
+    desc: "We come out, walk the space with you, take measurements and go over finishes,\u00a0timing\u00a0and\u00a0price.",
     icon: "M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4",
   },
   {
     title: "Prep, Form and Pour",
-    desc: "We handle any tear-out, grade and compact the base, set the forms and pour, keeping your property as tidy as we can.",
+    desc: "We handle any tear-out, grade and compact the base, set the forms and pour, keeping your property as\u00a0tidy\u00a0as\u00a0we\u00a0can.",
     icon: "M3 21h18M6 21V11l6-4 6 4v10M12 7V3",
   },
   {
     title: "Finish and Cure",
-    desc: "We finish the surface, clean up the site and explain how to care for your new concrete while it cures.",
+    desc: "We finish the surface, clean up the site and explain how to care for your new concrete while\u00a0it\u00a0cures.",
     icon: "M5 12l5 5L20 7",
   },
 ];

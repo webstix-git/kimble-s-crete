@@ -20,7 +20,7 @@ export default function CtaBanner() {
           <h2 className={styles.title}>Planning a concrete project?</h2>
           <p className={styles.sub}>
             Call today or request a free estimate. We&apos;re open 7 days a week,
-            7 am to 5 pm.
+            7&nbsp;am&nbsp;to&nbsp;5&nbsp;pm.
           </p>
           <div className={styles.actions}>
             <a href={site.phoneHref} className={styles.callButton}>

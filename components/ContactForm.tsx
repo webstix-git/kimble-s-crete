@@ -1,11 +1,29 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Icon from "@/components/ui/Icon";
-import { icons, propertyTypes, serviceOptions, site } from "@/lib/site";
+import { useRouter } from "next/navigation";
+import { propertyTypes, serviceOptions, site } from "@/lib/site";
 import styles from "./ContactForm.module.css";
 
-type Status = "idle" | "submitting" | "sent" | "error";
+type Status = "idle" | "submitting" | "error" | "invalid";
+
+type FieldName = "name" | "phone" | "email" | "propertyType" | "service";
+
+const REQUIRED_FIELDS: FieldName[] = [
+  "name",
+  "phone",
+  "email",
+  "propertyType",
+  "service",
+];
+
+const FIELD_LABELS: Record<FieldName, string> = {
+  name: "Name",
+  phone: "Phone number",
+  email: "Email",
+  propertyType: "Property type",
+  service: "Type of project",
+};
 
 function RequiredMark() {
   return (
@@ -15,54 +33,105 @@ function RequiredMark() {
   );
 }
 
+function fieldClass(base: string, invalid: boolean) {
+  return invalid ? `${base} ${styles.invalid}` : base;
+}
+
+function formatMissingFields(fields: Set<FieldName>) {
+  const labels = REQUIRED_FIELDS.filter((field) => fields.has(field)).map(
+    (field) => FIELD_LABELS[field],
+  );
+
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+}
+
 export default function ContactForm() {
+  const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
+  const [invalidFields, setInvalidFields] = useState<Set<FieldName>>(new Set());
+
+  function validate(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const missing = new Set<FieldName>();
+
+    for (const field of REQUIRED_FIELDS) {
+      const value = String(data.get(field) ?? "").trim();
+      if (!value) missing.add(field);
+    }
+
+    return missing;
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const missing = validate(form);
+
+    if (missing.size > 0) {
+      setInvalidFields(missing);
+      setStatus("invalid");
+      return;
+    }
+
+    setInvalidFields(new Set());
     setStatus("submitting");
 
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const data = Object.fromEntries(new FormData(form));
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      setStatus(res.ok ? "sent" : "error");
+      if (!res.ok) {
+        setStatus("error");
+        return;
+      }
+      router.push("/thank-you");
     } catch {
       setStatus("error");
     }
   }
 
-  if (status === "sent") {
-    return (
-      <div className={styles.success}>
-        <div className={styles.successIcon}>
-          <Icon d={icons.check} size={28} stroke="#0E0D0B" strokeWidth={2.6} />
-        </div>
-        <h3 className={styles.successTitle}>Thanks, we&apos;ve got your request.</h3>
-        <p className={styles.successCopy}>
-          We&apos;ll reach out soon to schedule your free estimate. Need to talk
-          sooner? Call{" "}
-          <a href={site.phoneHref} className={styles.successLink}>
-            {site.phone}
-          </a>
-          .
-        </p>
-      </div>
-    );
+  function clearField(field: FieldName) {
+    if (!invalidFields.has(field)) return;
+    const next = new Set(invalidFields);
+    next.delete(field);
+    setInvalidFields(next);
+    if (next.size === 0) setStatus("idle");
   }
 
+  const missingLabelList =
+    invalidFields.size > 0 ? formatMissingFields(invalidFields) : "";
+
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <form noValidate onSubmit={handleSubmit} className={styles.form}>
       <h3 className={styles.title}>Request a free estimate</h3>
+      <p className={styles.requiredNote}>
+        Fields Marked With An Asterisk (<span className={styles.requiredInline}>*</span>)
+        Are Required.
+      </p>
+      {status === "invalid" && invalidFields.size > 0 && (
+        <p role="alert" className={styles.errorBox}>
+          Please complete the required fields so we can get back to you:{" "}
+          {missingLabelList}. The message field&nbsp;is&nbsp;optional.
+        </p>
+      )}
       <div className={styles.row}>
         <label className={styles.label}>
           <span>
             Name:<RequiredMark />
           </span>
-          <input required name="name" autoComplete="name" className={styles.input} />
+          <input
+            required
+            name="name"
+            autoComplete="name"
+            aria-invalid={invalidFields.has("name")}
+            className={fieldClass(styles.input, invalidFields.has("name"))}
+            onInput={() => clearField("name")}
+          />
         </label>
         <label className={styles.label}>
           <span>
@@ -73,7 +142,9 @@ export default function ContactForm() {
             type="tel"
             name="phone"
             autoComplete="tel"
-            className={styles.input}
+            aria-invalid={invalidFields.has("phone")}
+            className={fieldClass(styles.input, invalidFields.has("phone"))}
+            onInput={() => clearField("phone")}
           />
         </label>
       </div>
@@ -86,7 +157,9 @@ export default function ContactForm() {
           type="email"
           name="email"
           autoComplete="email"
-          className={styles.input}
+          aria-invalid={invalidFields.has("email")}
+          className={fieldClass(styles.input, invalidFields.has("email"))}
+          onInput={() => clearField("email")}
         />
       </label>
       <fieldset className={styles.fieldset}>
@@ -97,8 +170,20 @@ export default function ContactForm() {
         </legend>
         <div className={styles.radios}>
           {propertyTypes.map((type) => (
-            <label key={type} className={styles.radio}>
-              <input required type="radio" name="propertyType" value={type} />
+            <label
+              key={type}
+              className={fieldClass(
+                styles.radio,
+                invalidFields.has("propertyType"),
+              )}
+            >
+              <input
+                required
+                type="radio"
+                name="propertyType"
+                value={type}
+                onChange={() => clearField("propertyType")}
+              />
               {type}
             </label>
           ))}
@@ -108,7 +193,14 @@ export default function ContactForm() {
         <span>
           Type of project:<RequiredMark />
         </span>
-        <select required name="service" defaultValue="" className={styles.select}>
+        <select
+          required
+          name="service"
+          defaultValue=""
+          aria-invalid={invalidFields.has("service")}
+          className={fieldClass(styles.select, invalidFields.has("service"))}
+          onChange={() => clearField("service")}
+        >
           <option value="" disabled>
             Select a project type
           </option>
@@ -132,7 +224,7 @@ export default function ContactForm() {
       {status === "error" && (
         <p role="alert" className={styles.error}>
           Your request didn&apos;t go through. Please try again or call us at{" "}
-          <a href={site.phoneHref} className={styles.successLink}>
+          <a href={site.phoneHref} className={styles.errorLink}>
             {site.phone}
           </a>
           .

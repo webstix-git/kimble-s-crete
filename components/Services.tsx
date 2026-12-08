@@ -21,7 +21,7 @@ export default function Services() {
             New concrete and full replacements for homes and businesses in the
             Rockford area. One crew handles every stage, from tear-out and
             grading to forming, pouring and finishing. Pick a service below to
-            see recent work.
+            see&nbsp;recent&nbsp;work.
           </p>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function Services() {
             <p className={styles.footnote}>
               We also pour shed and garage slabs, footings and steps, and repair
               damaged concrete. Tell us what you need and we&apos;ll let you know
-              if it&apos;s a fit.
+              if&nbsp;it&apos;s&nbsp;a&nbsp;fit.
             </p>
           </div>
           <a href="#contact" className={styles.footnoteCta}>

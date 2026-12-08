@@ -42,13 +42,25 @@ export default function About() {
             good at, and I wanted to put that skill to use in the town that
             raised me. Along the way I noticed how few young people were coming
             into the trade, so part of my job now is showing the next generation
-            that it&apos;s a craft worth learning and a living worth building.
+            that it&apos;s a craft worth learning and a living{" "}
+            worth&nbsp;building.
           </p>
           <p className={`${styles.copy} ${styles.copyFollow}`}>
             Nine years in, many of the people I pour for are neighbors, old
-            friends and friends of friends across Rockford. That keeps me honest. Every driveway and
-            walkway I finish is one I&apos;ll be driving past for years, so it has
-            to be done right.
+            friends and friends of friends across Rockford. That keeps me honest.
+            Every driveway and walkway I finish is one I&apos;ll be driving past
+            for years, so it has to be&nbsp;done&nbsp;right.
+          </p>
+          <p className={`${styles.copy} ${styles.copyFollow}`}>
+            See our{" "}
+            <a href="#services" className={styles.inlineLink}>
+              concrete services
+            </a>{" "}
+            or{" "}
+            <a href="#contact" className={styles.inlineLink}>
+              request a free estimate
+            </a>
+            .
           </p>
           <div className={styles.values}>
             {values.map((value) => (

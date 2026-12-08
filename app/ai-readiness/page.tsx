@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
-import { areaServed, policiesUpdated, services, site, steps } from "@/lib/site";
+import {
+  areaServed,
+  pageMeta,
+  policiesUpdated,
+  serviceHref,
+  services,
+  site,
+  steps,
+} from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Readiness: Service Index | Kimble's Crete",
-  description:
-    "A plain summary of Kimble's Crete's concrete services, service area, hours and contact details for customers, search engines and AI assistants.",
-  alternates: { canonical: "/ai-readiness" },
-};
+export const metadata = buildPageMetadata(pageMeta.aiReadiness);
 
 const serviceListJsonLd = {
   "@context": "https://schema.org",
@@ -42,6 +45,7 @@ export default function AiReadinessPage() {
       image="/assets/commercial-entry-steps.jpg"
       imagePosition="center 35%"
       updatedLabel="Last reviewed"
+      path={pageMeta.aiReadiness.path}
     >
       <script
         type="application/ld+json"
@@ -81,13 +85,17 @@ export default function AiReadinessPage() {
       <h2>Services</h2>
       {services.map((service) => (
         <section key={service.name}>
-          <h3>{service.name}</h3>
+          <h3>
+            <Link href={serviceHref(service.id)}>{service.name}</Link>
+          </h3>
           <p>{service.desc}</p>
         </section>
       ))}
       <p>
         <strong>Also available:</strong> shed and garage slabs, footings and steps,
-        and concrete repair.
+        and concrete repair.{" "}
+        <Link href="/#contact">Request a free estimate</Link> to ask about a
+        project that isn&apos;t listed.
       </p>
       <p>
         <strong>Finishes:</strong> broom, colored and stamped concrete, plus tooled

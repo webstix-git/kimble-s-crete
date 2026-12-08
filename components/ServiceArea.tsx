@@ -23,7 +23,8 @@ export default function ServiceArea() {
             We&apos;re based on North Alpine Road in Rockford and take residential
             and commercial concrete work up to 100 miles away. That includes Loves
             Park, Machesney Park and Belvidere, communities across Northern
-            Illinois, and towns over the state line such as Beloit and Janesville.
+            Illinois, and towns over the state line such as Beloit
+            and&nbsp;Janesville.
           </p>
           <div className={styles.list}>
             {areas.map((area) => (

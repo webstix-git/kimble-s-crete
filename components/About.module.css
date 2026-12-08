@@ -94,6 +94,17 @@
   margin-top: 20px;
 }
 
+.inlineLink {
+  color: #b8461f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inlineLink:hover {
+  color: #0e0d0b;
+}
+
 .values {
   display: flex;
   flex-wrap: wrap;

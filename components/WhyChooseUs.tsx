@@ -24,8 +24,8 @@ export default function WhyChooseUs() {
         <p className={styles.lead}>
           Cracked, sunken or puddling concrete usually comes down to rushed
           prep. We take our time on grading, base and joint layout, give you a
-          clear estimate up front and stay in touch from the first call to the
-          final sweep.
+          clear estimate up front and stay in touch from the first call to
+          the&nbsp;final&nbsp;sweep.
         </p>
         <div className={styles.grid}>
           {reasons.map((reason) => (

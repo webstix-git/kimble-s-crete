@@ -11,11 +11,10 @@ import CtaBanner from "@/components/CtaBanner";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import { FloatingBackToTop } from "@/components/BackToTop";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const metadata = buildPageMetadata(pageMeta.home);
 
 export default function Home() {
   return (

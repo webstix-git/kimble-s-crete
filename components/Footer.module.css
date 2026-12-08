@@ -100,7 +100,7 @@
 
 .phone {
   color: #f2efe9;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -128,7 +128,7 @@
 .muted {
   font-style: normal;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 15px;
+  font-size: 18px;
   line-height: calc(1em + 10px);
 }
 

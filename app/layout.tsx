@@ -1,18 +1,47 @@
 import type { Metadata, Viewport } from "next";
-import { areaServed, site } from "@/lib/site";
+import { areaServed, pageMeta, site } from "@/lib/site";
+import ScrollToTop from "@/components/ScrollToTop";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.title,
-  description: site.description,
+  title: {
+    default: pageMeta.home.title,
+    template: `%s | ${site.name}`,
+  },
+  description: pageMeta.home.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
+  formatDetection: {
+    telephone: true,
+    email: true,
+    address: true,
+  },
   openGraph: {
-    title: site.title,
-    description: site.description,
+    title: pageMeta.home.title,
+    description: pageMeta.home.description,
     url: site.url,
     siteName: site.name,
     type: "website",
-    images: ["/images/hero.jpg"],
+    locale: "en_US",
+    images: [
+      {
+        url: site.ogImage,
+        alt: `${site.name} concrete work in Rockford, IL`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageMeta.home.title,
+    description: pageMeta.home.description,
+    images: [site.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -24,51 +53,65 @@ export const viewport: Viewport = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "GeneralContractor",
-  name: site.name,
-  description: site.description,
-  url: site.url,
-  image: `${site.url}/images/hero.jpg`,
-  telephone: "+1-815-601-3663",
-  email: site.email,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: `${site.street} ${site.suite}`,
-    addressLocality: "Rockford",
-    addressRegion: "IL",
-    postalCode: "61107",
-    addressCountry: "US",
-  },
-  hasMap: site.mapsUrl,
-  openingHoursSpecification: [
+  "@graph": [
     {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      description: pageMeta.home.description,
+      publisher: { "@id": `${site.url}/#business` },
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "GeneralContractor",
+      "@id": `${site.url}/#business`,
+      name: site.name,
+      description: pageMeta.home.description,
+      url: site.url,
+      image: `${site.url}${site.ogImage}`,
+      telephone: "+1-815-601-3663",
+      email: site.email,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: `${site.street} ${site.suite}`,
+        addressLocality: "Rockford",
+        addressRegion: "IL",
+        postalCode: "61107",
+        addressCountry: "US",
+      },
+      hasMap: site.mapsUrl,
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+          ],
+          opens: site.hours.opens,
+          closes: site.hours.closes,
+        },
       ],
-      opens: site.hours.opens,
-      closes: site.hours.closes,
+      areaServed,
+      knowsAbout: [
+        "Concrete driveways",
+        "Concrete patios",
+        "Stamped concrete",
+        "Decorative concrete",
+        "Sidewalks and steps",
+        "Foundations and footings",
+        "Concrete slabs",
+        "Curbs and edging",
+        "Concrete repair",
+      ],
+      sameAs: [site.facebook, site.yelp],
     },
   ],
-  areaServed,
-  knowsAbout: [
-    "Concrete driveways",
-    "Concrete patios",
-    "Stamped concrete",
-    "Decorative concrete",
-    "Sidewalks and steps",
-    "Foundations and footings",
-    "Concrete slabs",
-    "Curbs and edging",
-    "Concrete repair",
-  ],
-  sameAs: [site.facebook, site.yelp],
 };
 
 export default function RootLayout({
@@ -96,7 +139,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <ScrollToTop />
+        {children}
+      </body>
     </html>
   );
 }
