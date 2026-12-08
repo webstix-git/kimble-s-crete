@@ -133,6 +133,12 @@ export default function RootLayout({
             `,
           }}
         />
+        <script
+          defer
+          data-site="d4fb55262ee442c1"
+          data-endpoint="https://ywwxvriolxwuqcwjaluh.supabase.co/functions/v1/track-event"
+          src="https://midwestfamilyportal.com/track.js"
+        />
         <link
           rel="preload"
           href="/fonts/archivo-latin.woff2"
