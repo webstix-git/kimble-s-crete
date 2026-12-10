@@ -10,8 +10,7 @@ type Status = "idle" | "submitting" | "error" | "invalid";
 
 type FieldName = "name" | "phone" | "email" | "propertyType" | "service";
 
-const TURNSTILE_SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "0x4AAAAAAGlzAxtQuIvLlrzQ";
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 const REQUIRED_FIELDS: FieldName[] = [
   "name",
@@ -84,7 +83,7 @@ export default function ContactForm() {
   }, []);
 
   useEffect(() => {
-    if (!turnstileReady || !turnstileRef.current || !window.turnstile) return;
+    if (!TURNSTILE_SITE_KEY || !turnstileReady || !turnstileRef.current || !window.turnstile) return;
     if (widgetIdRef.current !== null) return;
 
     widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
